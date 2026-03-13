@@ -1,10 +1,10 @@
--- ULTRA FPS BOOST SCRIPT
--- LocalScript (StarterPlayerScripts)
+-- ULTRA MAX FPS REDUCTION
 
 local Lighting = game:GetService("Lighting")
-local Terrain = workspace:FindFirstChildOfClass("Terrain")
+local Workspace = game:GetService("Workspace")
+local Terrain = Workspace:FindFirstChildOfClass("Terrain")
 
--- Disable lighting effects
+-- Disable lighting features
 Lighting.GlobalShadows = false
 Lighting.FogEnd = 9e9
 Lighting.Brightness = 1
@@ -15,36 +15,55 @@ for _,v in pairs(Lighting:GetChildren()) do
     end
 end
 
--- Remove textures & heavy materials
-for _,v in pairs(workspace:GetDescendants()) do
-    if v:IsA("BasePart") then
-        v.Material = Enum.Material.SmoothPlastic
-        v.Reflectance = 0
-        v.CastShadow = false
+-- Function to simplify parts
+local function optimize(obj)
+    if obj:IsA("BasePart") then
+        obj.Material = Enum.Material.SmoothPlastic
+        obj.Reflectance = 0
+        obj.CastShadow = false
     end
     
-    if v:IsA("Decal") or v:IsA("Texture") then
-        v:Destroy()
+    if obj:IsA("Decal") or obj:IsA("Texture") then
+        obj:Destroy()
     end
     
-    if v:IsA("ParticleEmitter") then
-        v.Rate = 0
+    if obj:IsA("ParticleEmitter") then
+        obj.Rate = 0
     end
     
-    if v:IsA("Trail") then
-        v.Enabled = false
+    if obj:IsA("Trail") then
+        obj.Enabled = false
     end
     
-    if v:IsA("Fire") or v:IsA("Smoke") or v:IsA("Sparkles") then
-        v.Enabled = false
+    if obj:IsA("Fire") or obj:IsA("Smoke") or obj:IsA("Sparkles") then
+        obj.Enabled = false
     end
     
-    if v:IsA("PointLight") or v:IsA("SpotLight") or v:IsA("SurfaceLight") then
-        v.Enabled = false
+    if obj:IsA("Beam") then
+        obj.Enabled = false
+    end
+    
+    if obj:IsA("Explosion") then
+        obj.BlastPressure = 0
+        obj.BlastRadius = 0
+    end
+    
+    if obj:IsA("PointLight") or obj:IsA("SpotLight") or obj:IsA("SurfaceLight") then
+        obj.Enabled = false
     end
 end
 
--- Disable terrain water effects
+-- Optimize existing objects
+for _,v in pairs(Workspace:GetDescendants()) do
+    optimize(v)
+end
+
+-- Optimize new objects
+Workspace.DescendantAdded:Connect(function(v)
+    optimize(v)
+end)
+
+-- Reduce terrain effects
 if Terrain then
     Terrain.WaterWaveSize = 0
     Terrain.WaterWaveSpeed = 0
@@ -52,4 +71,4 @@ if Terrain then
     Terrain.WaterTransparency = 1
 end
 
-print("ULTRA FPS BOOST ENABLED")
+print("MAX FPS MODE ENABLED")
